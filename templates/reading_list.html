@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Η λίστα μου | Κατάλογος Βιβλιοθήκης ΓΓΕΕ{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+  <h1>Η λίστα ανάγνωσής μου</h1>
+  <p class="hero-subtitle">Αποθηκεύστε βιβλία από τον κατάλογο, προσθέστε σημειώσεις, αλλάξτε προτεραιότητα ή αφαιρέστε εγγραφές.</p>
+</section>
+
+<section class="results-section" aria-labelledby="list-heading">
+  <div class="section-header">
+    <h2 id="list-heading">Αποθηκευμένοι τίτλοι</h2>
+    <p class="result-count" id="reading-list-count" aria-live="polite">
+      Σύνολο: <strong>{{ items|length }}</strong> εγγραφές
+    </p>
+  </div>
+
+  {% if items %}
+  <div class="reading-list-stack" id="reading-list-stack">
+    {% for item in items %}
+    <article class="list-item-card" id="list-item-{{ item.item_id }}">
+      <div class="list-item-head">
+        <div>
+          <div class="badges-inline">
+            <span class="meta-tag">{{ item.material_type }}</span>
+            {% if item.priority == 'high' %}
+            <span class="badge badge-priority-high">Προτεραιότητα: Υψηλή</span>
+            {% elif item.priority == 'medium' %}
+            <span class="badge badge-priority-medium">Προτεραιότητα: Μεσαία</span>
+            {% else %}
+            <span class="badge badge-priority-low">Προτεραιότητα: Χαμηλή</span>
+            {% endif %}
+          </div>
+          <h3><a href="{{ url_for('book_detail_page', book_id=item.book_id) }}">{{ item.title }}</a></h3>
+          <p class="muted">
+            <a href="{{ url_for('authors_page', id=item.author_id) }}">{{ item.author_name }}</a>
+            · {{ item.publish_year }} · Ταξιθετικό: {{ item.call_number }}
+          </p>
+        </div>
+        {% if item.available_copies > 0 %}
+        <span class="badge badge-available">✓ Διαθέσιμο</span>
+        {% else %}
+        <span class="badge badge-unavailable">✕ Δανεισμένο</span>
+        {% endif %}
+      </div>
+
+      <form class="inline-list-form" data-update-item-form="{{ item.item_id }}">
+        <div class="field grow">
+          <label for="note-{{ item.item_id }}">Σημείωση</label>
+          <input
+            id="note-{{ item.item_id }}"
+            name="note"
+            type="text"
+            maxlength="300"
+            value="{{ item.note }}"
+            placeholder="Προσθέστε μια σύντομη σημείωση (έως 300 χαρακτήρες)"
+          >
+        </div>
+
+        <div class="field priority-field">
+          <label for="priority-{{ item.item_id }}">Προτεραιότητα</label>
+          <select id="priority-{{ item.item_id }}" name="priority">
+            <option value="high" {% if item.priority == 'high' %}selected{% endif %}>Υψηλή</option>
+            <option value="medium" {% if item.priority == 'medium' %}selected{% endif %}>Μεσαία</option>
+            <option value="low" {% if item.priority == 'low' %}selected{% endif %}>Χαμηλή</option>
+          </select>
+        </div>
+
+        <div class="search-actions">
+          <button type="submit" class="btn btn-primary">Ενημέρωση</button>
+          <button
+            type="button"
+            class="btn btn-danger"
+            data-remove-item="{{ item.item_id }}"
+            data-book-id="{{ item.book_id }}"
+            data-book-title="{{ item.title }}"
+            data-remove-card="list-item-{{ item.item_id }}"
+          >
+            Διαγραφή
+          </button>
+        </div>
+      </form>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>Η λίστα σας είναι άδεια</h3>
+    <p>Αναζητήστε βιβλία και πατήστε «+ Στη λίστα μου» για να τα κρατήσετε συγκεντρωμένα.</p>
+    <a class="btn btn-primary" href="{{ url_for('index') }}">Αναζήτηση στον κατάλογο</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

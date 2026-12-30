@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Σύνθετη Αναζήτηση | Κατάλογος Βιβλιοθήκης ΓΓΕΕ{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+  <h1>Σύνθετη αναζήτηση</h1>
+  <p class="hero-subtitle">Συνδυάστε ένα ή περισσότερα κριτήρια για πιο ακριβή αποτελέσματα. Όλα τα πεδία είναι προαιρετικά.</p>
+
+  <form class="search-card advanced-form" action="{{ url_for('advanced_page') }}" method="get" role="search" aria-label="Φόρμα σύνθετης αναζήτησης">
+    <input type="hidden" name="submitted" value="1">
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="adv-title">Τίτλος</label>
+        <input id="adv-title" name="title" type="text" value="{{ filters.title }}" placeholder="π.χ. Προσβασιμότητα">
+      </div>
+
+      <div class="field">
+        <label for="adv-author">Συγγραφέας</label>
+        <input id="adv-author" name="author" type="text" value="{{ filters.author }}" placeholder="π.χ. Αντωνίου">
+      </div>
+
+      <div class="field">
+        <label for="adv-subject">Θέμα</label>
+        <select id="adv-subject" name="subject">
+          <option value="">Όλα τα θέματα</option>
+          {% for subject in facets.subjects %}
+          <option value="{{ subject }}" {% if filters.subject == subject %}selected{% endif %}>{{ subject }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="adv-type">Τύπος υλικού</label>
+        <select id="adv-type" name="material_type">
+          <option value="">Όλοι οι τύποι</option>
+          {% for mtype in facets.material_types %}
+          <option value="{{ mtype }}" {% if filters.material_type == mtype %}selected{% endif %}>{{ mtype }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="adv-language">Γλώσσα</label>
+        <select id="adv-language" name="language">
+          <option value="">Όλες οι γλώσσες</option>
+          {% for lang in facets.languages %}
+          <option value="{{ lang }}" {% if filters.language == lang %}selected{% endif %}>{{ lang }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="adv-sort">Ταξινόμηση</label>
+        <select id="adv-sort" name="sort">
+          <option value="title_asc" {% if filters.sort == 'title_asc' %}selected{% endif %}>Τίτλος (Α–Ω)</option>
+          <option value="title_desc" {% if filters.sort == 'title_desc' %}selected{% endif %}>Τίτλος (Ω–Α)</option>
+          <option value="year_desc" {% if filters.sort == 'year_desc' %}selected{% endif %}>Νεότερα πρώτα</option>
+          <option value="year_asc" {% if filters.sort == 'year_asc' %}selected{% endif %}>Παλαιότερα πρώτα</option>
+          <option value="author_asc" {% if filters.sort == 'author_asc' %}selected{% endif %}>Συγγραφέας (Α–Ω)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="adv-year-from">Έτος από</label>
+        <input id="adv-year-from" name="year_from" type="number" min="1800" max="2100" value="{{ filters.year_from }}" placeholder="π.χ. 2020">
+      </div>
+
+      <div class="field">
+        <label for="adv-year-to">Έτος έως</label>
+        <input id="adv-year-to" name="year_to" type="number" min="1800" max="2100" value="{{ filters.year_to }}" placeholder="π.χ. 2025">
+      </div>
+    </div>
+
+    <div class="checkbox-row">
+      <input id="adv-available" name="available_only" type="checkbox" value="1" {% if filters.available_only %}checked{% endif %}>
+      <label for="adv-available">Εμφάνιση μόνο διαθέσιμων αντιτύπων</label>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Εφαρμογή φίλτρων</button>
+      <a href="{{ url_for('advanced_page') }}" class="btn btn-secondary">Καθαρισμός φίλτρων</a>
+    </div>
+  </form>
+</section>
+
+{% if error %}
+<div class="alert alert-error" role="alert">{{ error }}</div>
+{% endif %}
+
+{% if has_filters and not error %}
+<section class="results-section" aria-labelledby="adv-results-heading">
+  <div class="section-header">
+    <h2 id="adv-results-heading">Αποτελέσματα σύνθετης αναζήτησης</h2>
+    <p class="result-count" aria-live="polite">Βρέθηκαν <strong>{{ books|length }}</strong> εγγραφές</p>
+  </div>
+
+  <div class="chips-row" aria-label="Ενεργά φίλτρα">
+    {% if filters.title %}<span class="filter-chip">Τίτλος: {{ filters.title }}</span>{% endif %}
+    {% if filters.author %}<span class="filter-chip">Συγγραφέας: {{ filters.author }}</span>{% endif %}
+    {% if filters.subject %}<span class="filter-chip">Θέμα: {{ filters.subject }}</span>{% endif %}
+    {% if filters.material_type %}<span class="filter-chip">Τύπος: {{ filters.material_type }}</span>{% endif %}
+    {% if filters.language %}<span class="filter-chip">Γλώσσα: {{ filters.language }}</span>{% endif %}
+    {% if filters.year_from %}<span class="filter-chip">Από: {{ filters.year_from }}</span>{% endif %}
+    {% if filters.year_to %}<span class="filter-chip">Έως: {{ filters.year_to }}</span>{% endif %}
+    {% if filters.available_only %}<span class="filter-chip">Μόνο διαθέσιμα</span>{% endif %}
+  </div>
+
+  {% if books %}
+  <div class="book-grid">
+    {% for book in books %}
+    <article class="book-card">
+      <div class="book-card-top">
+        <span class="meta-tag">{{ book.material_type }}</span>
+        {% if book.available_copies > 0 %}
+        <span class="badge badge-available">✓ Διαθέσιμο ({{ book.available_copies }}/{{ book.total_copies }})</span>
+        {% else %}
+        <span class="badge badge-unavailable">✕ Δανεισμένο (0/{{ book.total_copies }})</span>
+        {% endif %}
+      </div>
+      <h3 class="book-title">
+        <a href="{{ url_for('book_detail_page', book_id=book.id) }}">{{ book.title }}</a>
+      </h3>
+      <p class="book-author">
+        Συγγραφέας: <a href="{{ url_for('authors_page', id=book.author_id) }}">{{ book.author_name }}</a>
+      </p>
+      <dl class="book-meta">
+        <div><dt>Έτος</dt><dd>{{ book.publish_year }}</dd></div>
+        <div><dt>Θέμα</dt><dd>{{ book.subject }}</dd></div>
+        <div><dt>Dewey</dt><dd>{{ book.dewey_code }}</dd></div>
+        <div><dt>Γλώσσα</dt><dd>{{ book.language }}</dd></div>
+      </dl>
+      <div class="card-actions">
+        <a class="btn btn-secondary" href="{{ url_for('book_detail_page', book_id=book.id) }}">Λεπτομέρειες</a>
+        {% if book.in_reading_list %}
+        <button type="button" class="btn btn-saved" data-remove-item="{{ book.reading_list_id }}" data-book-id="{{ book.id }}" data-book-title="{{ book.title }}">✓ Στη λίστα μου</button>
+        {% else %}
+        <button type="button" class="btn btn-outline" data-add-book="{{ book.id }}" data-book-title="{{ book.title }}">+ Στη λίστα μου</button>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>Κανένα βιβλίο δεν ταιριάζει με τα φίλτρα σας</h3>
+    <p>Αφαιρέστε ένα ή περισσότερα κριτήρια ή καθαρίστε τα φίλτρα.</p>
+    <a class="btn btn-primary" href="{{ url_for('advanced_page') }}">Καθαρισμός φίλτρων</a>
+  </div>
+  {% endif %}
+</section>
+{% else %}
+<section class="help-panel" aria-labelledby="tips-heading">
+  <h2 id="tips-heading">Συμβουλές σύνθετης αναζήτησης</h2>
+  <ul>
+    <li>Συνδυάστε <strong>Θέμα</strong> και <strong>Έτος από</strong> για να βρείτε πρόσφατες πηγές για την εργασία σας.</li>
+    <li>Ενεργοποιήστε την επιλογή <strong>Μόνο διαθέσιμα αντίτυπα</strong> αν χρειάζεστε άμεσο δανεισμό.</li>
+    <li>Μπορείτε να αφήσετε όλα τα πεδία κενά και να πατήσετε «Εφαρμογή φίλτρων» για προβολή όλου του καταλόγου.</li>
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

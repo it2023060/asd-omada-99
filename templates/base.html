@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Κατάλογος Βιβλιοθήκης ΓΓΕΕ{% endblock %}</title>
+  <meta name="description" content="Ανασχεδιασμένος, προσβάσιμος δημόσιος κατάλογος (OPAC) της Βιβλιοθήκης της Γενικής Γραμματείας Επικοινωνίας και Ενημέρωσης.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Μετάβαση στο κύριο περιεχόμενο</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark" aria-hidden="true">Γ</span>
+        <span class="brand-text">
+          <strong>Βιβλιοθήκη ΓΓΕΕ</strong>
+          <small>Δημόσιος Κατάλογος (OPAC)</small>
+        </span>
+      </a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        id="nav-toggle"
+        aria-expanded="false"
+        aria-controls="primary-nav"
+      >
+        Μενού
+      </button>
+
+      <nav id="primary-nav" class="primary-nav" aria-label="Κύρια πλοήγηση">
+        <a href="{{ url_for('index') }}" {% if active_page == 'home' %}aria-current="page"{% endif %}>
+          Απλή Αναζήτηση
+        </a>
+        <a href="{{ url_for('authors_page') }}" {% if active_page == 'authors' %}aria-current="page"{% endif %}>
+          Συγγραφείς
+        </a>
+        <a href="{{ url_for('advanced_page') }}" {% if active_page == 'advanced' %}aria-current="page"{% endif %}>
+          Σύνθετη Αναζήτηση
+        </a>
+        <a href="{{ url_for('reading_list_page') }}" class="nav-list-link" {% if active_page == 'reading_list' %}aria-current="page"{% endif %}>
+          Η λίστα μου
+          <span class="count-pill" id="nav-list-count" aria-label="Αποθηκευμένα βιβλία: {{ reading_list_count }}">{{ reading_list_count }}</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <div class="container">
+      <div id="global-status" class="status-banner" role="status" aria-live="polite" hidden></div>
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p><strong>Βιβλιοθήκη Γενικής Γραμματείας Επικοινωνίας &amp; Ενημέρωσης</strong></p>
+        <p class="muted">Ανασχεδιασμένη εκπαιδευτική έκδοση για το μάθημα «Αξιολόγηση Συστημάτων και Διεπαφών» (Χαροκόπειο Πανεπιστήμιο). Τα δεδομένα του καταλόγου είναι ενδεικτικά/ψεύτικα.</p>
+      </div>
+      <div class="footer-links">
+        <a href="{{ url_for('index') }}">Απλή Αναζήτηση</a>
+        <a href="{{ url_for('authors_page') }}">Συγγραφείς</a>
+        <a href="{{ url_for('advanced_page') }}">Σύνθετη Αναζήτηση</a>
+        <a href="{{ url_for('reading_list_page') }}">Η λίστα μου</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

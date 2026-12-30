@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} | Κατάλογος Βιβλιοθήκης ΓΓΕΕ{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Διαδρομή σελίδας">
+  <a href="{{ url_for('index') }}">Απλή Αναζήτηση</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">{{ book.title }}</span>
+</nav>
+
+<article class="detail-card">
+  <div class="book-card-top">
+    <span class="meta-tag">{{ book.material_type }}</span>
+    {% if book.available_copies > 0 %}
+    <span class="badge badge-available">✓ Διαθέσιμο ({{ book.available_copies }} από {{ book.total_copies }} αντίτυπα)</span>
+    {% else %}
+    <span class="badge badge-unavailable">✕ Δανεισμένο (0 από {{ book.total_copies }} αντίτυπα)</span>
+    {% endif %}
+  </div>
+
+  <h1>{{ book.title }}</h1>
+  <p class="detail-author">
+    Συγγραφέας:
+    <a href="{{ url_for('authors_page', id=book.author_id) }}">{{ book.author_name }}</a>
+    ({{ book.author_country }})
+  </p>
+
+  <p class="detail-summary">{{ book.summary }}</p>
+
+  <dl class="detail-grid">
+    <div><dt>Εκδότης</dt><dd>{{ book.publisher }}</dd></div>
+    <div><dt>Έτος έκδοσης</dt><dd>{{ book.publish_year }}</dd></div>
+    <div><dt>ISBN</dt><dd>{{ book.isbn or '—' }}</dd></div>
+    <div><dt>Γλώσσα</dt><dd>{{ book.language }}</dd></div>
+    <div><dt>Θέμα</dt><dd>{{ book.subject }}</dd></div>
+    <div><dt>Ταξινόμηση Dewey</dt><dd>{{ book.dewey_code }}</dd></div>
+    <div><dt>Ταξιθετικό σύμβολο</dt><dd>{{ book.call_number }}</dd></div>
+    <div><dt>Αντίτυπα</dt><dd>{{ book.available_copies }} διαθέσιμα / {{ book.total_copies }} σύνολο</dd></div>
+  </dl>
+
+  <section class="detail-list-panel" aria-labelledby="list-panel-heading">
+    <h2 id="list-panel-heading">Διαχείριση στη λίστα ανάγνωσης</h2>
+
+    {% if book.in_reading_list %}
+    <form class="inline-list-form" data-update-item-form="{{ book.reading_list_id }}">
+      <div class="field grow">
+        <label for="detail-note">Προσωπική σημείωση</label>
+        <input id="detail-note" name="note" type="text" maxlength="300" value="{{ book.reading_list_note or '' }}" placeholder="π.χ. Κεφάλαιο 3 για αναφορά">
+      </div>
+      <div class="field priority-field">
+        <label for="detail-priority">Προτεραιότητα</label>
+        <select id="detail-priority" name="priority">
+          <option value="high" {% if book.reading_list_priority == 'high' %}selected{% endif %}>Υψηλή</option>
+          <option value="medium" {% if book.reading_list_priority == 'medium' %}selected{% endif %}>Μεσαία</option>
+          <option value="low" {% if book.reading_list_priority == 'low' %}selected{% endif %}>Χαμηλή</option>
+        </select>
+      </div>
+      <div class="search-actions">
+        <button type="submit" class="btn btn-primary">Αποθήκευση</button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-remove-item="{{ book.reading_list_id }}"
+          data-book-id="{{ book.id }}"
+          data-book-title="{{ book.title }}"
+          data-reload="true"
+        >
+          Αφαίρεση
+        </button>
+      </div>
+    </form>
+    {% else %}
+    <form class="inline-list-form" data-add-book-form="{{ book.id }}" data-book-title="{{ book.title }}">
+      <div class="field grow">
+        <label for="detail-new-note">Προσωπική σημείωση (προαιρετικό)</label>
+        <input id="detail-new-note" name="note" type="text" maxlength="300" placeholder="π.χ. Για διάβασμα πριν την εξέταση">
+      </div>
+      <div class="field priority-field">
+        <label for="detail-new-priority">Προτεραιότητα</label>
+        <select id="detail-new-priority" name="priority">
+          <option value="high">Υψηλή</option>
+          <option value="medium" selected>Μεσαία</option>
+          <option value="low">Χαμηλή</option>
+        </select>
+      </div>
+      <div class="search-actions">
+        <button type="submit" class="btn btn-primary">+ Προσθήκη στη λίστα μου</button>
+      </div>
+    </form>
+    {% endif %}
+  </section>
+</article>
+
+{% if related_books %}
+<section class="results-section" aria-labelledby="related-heading">
+  <h2 id="related-heading">Σχετικά βιβλία</h2>
+  <div class="book-grid">
+    {% for rel in related_books %}
+    <article class="book-card">
+      <h3 class="book-title"><a href="{{ url_for('book_detail_page', book_id=rel.id) }}">{{ rel.title }}</a></h3>
+      <p class="book-author">{{ rel.author_name }} · {{ rel.publish_year }}</p>
+      <div class="card-actions">
+        <a class="btn btn-secondary" href="{{ url_for('book_detail_page', book_id=rel.id) }}">Λεπτομέρειες</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

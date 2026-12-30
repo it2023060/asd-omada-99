@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Αναζήτηση Συγγραφέα | Κατάλογος Βιβλιοθήκης ΓΓΕΕ{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+  <h1>Αναζήτηση συγγραφέα</h1>
+  <p class="hero-subtitle">Αναζητήστε συγγραφείς με όνομα ή χώρα και δείτε συγκεντρωμένα όλα τα έργα τους στον κατάλογο.</p>
+
+  <form class="search-card" action="{{ url_for('authors_page') }}" method="get" role="search" aria-label="Αναζήτηση συγγραφέα">
+    <div class="search-row">
+      <div class="field grow">
+        <label for="author-q">Όνομα συγγραφέα ή χώρα</label>
+        <input
+          id="author-q"
+          name="q"
+          type="search"
+          value="{{ query }}"
+          placeholder="π.χ. Καρύδα, Ζαφειρίου, Ελλάδα"
+          autocomplete="off"
+        >
+      </div>
+      <div class="search-actions">
+        <button type="submit" class="btn btn-primary">Αναζήτηση</button>
+        {% if query or selected_author %}
+        <a href="{{ url_for('authors_page') }}" class="btn btn-secondary">Όλοι οι συγγραφείς</a>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+</section>
+
+{% if selected_author %}
+<section class="author-spotlight" aria-labelledby="selected-author-heading">
+  <div class="spotlight-header">
+    <div>
+      <p class="eyebrow">Επιλεγμένος συγγραφέας</p>
+      <h2 id="selected-author-heading">{{ selected_author.full_name }}</h2>
+      <p class="muted">
+        {{ selected_author.country }}
+        {% if selected_author.birth_year %} · Γέννηση: {{ selected_author.birth_year }}{% endif %}
+      </p>
+    </div>
+    <a class="btn btn-secondary" href="{{ url_for('authors_page', q=query) if query else url_for('authors_page') }}">Κλείσιμο προβολής</a>
+  </div>
+  <p>{{ selected_author.bio }}</p>
+
+  <h3 class="sub-heading">Έργα στη βιβλιοθήκη ({{ author_books|length }})</h3>
+  {% if author_books %}
+  <div class="book-grid">
+    {% for book in author_books %}
+    <article class="book-card">
+      <div class="book-card-top">
+        <span class="meta-tag">{{ book.material_type }}</span>
+        {% if book.available_copies > 0 %}
+        <span class="badge badge-available">✓ Διαθέσιμο ({{ book.available_copies }}/{{ book.total_copies }})</span>
+        {% else %}
+        <span class="badge badge-unavailable">✕ Δανεισμένο (0/{{ book.total_copies }})</span>
+        {% endif %}
+      </div>
+      <h4 class="book-title">
+        <a href="{{ url_for('book_detail_page', book_id=book.id) }}">{{ book.title }}</a>
+      </h4>
+      <dl class="book-meta">
+        <div><dt>Έτος</dt><dd>{{ book.publish_year }}</dd></div>
+        <div><dt>Θέμα</dt><dd>{{ book.subject }}</dd></div>
+        <div><dt>Dewey</dt><dd>{{ book.dewey_code }}</dd></div>
+      </dl>
+      <div class="card-actions">
+        <a class="btn btn-secondary" href="{{ url_for('book_detail_page', book_id=book.id) }}">Λεπτομέρειες</a>
+        {% if book.in_reading_list %}
+        <button type="button" class="btn btn-saved" data-remove-item="{{ book.reading_list_id }}" data-book-id="{{ book.id }}" data-book-title="{{ book.title }}">✓ Στη λίστα μου</button>
+        {% else %}
+        <button type="button" class="btn btn-outline" data-add-book="{{ book.id }}" data-book-title="{{ book.title }}">+ Στη λίστα μου</button>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">Δεν υπάρχουν καταχωρημένα έργα για αυτόν τον συγγραφέα.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="results-section" aria-labelledby="authors-list-heading">
+  <div class="section-header">
+    <h2 id="authors-list-heading">
+      {% if query %}Συγγραφείς για «{{ query }}»{% else %}Ευρετήριο συγγραφέων{% endif %}
+    </h2>
+    <p class="result-count" aria-live="polite">Βρέθηκαν <strong>{{ authors|length }}</strong> συγγραφείς</p>
+  </div>
+
+  {% if authors %}
+  <div class="author-grid">
+    {% for author in authors %}
+    <article class="author-card {% if selected_author and selected_author.id == author.id %}is-selected{% endif %}">
+      <div class="author-card-head">
+        <h3>{{ author.full_name }}</h3>
+        <span class="meta-tag">{{ author.book_count }} {% if author.book_count == 1 %}έργο{% else %}έργα{% endif %}</span>
+      </div>
+      <p class="muted">{{ author.country }}{% if author.birth_year %} · {{ author.birth_year }}{% endif %}</p>
+      <p>{{ author.bio }}</p>
+      <div class="card-actions">
+        <a
+          class="btn {% if selected_author and selected_author.id == author.id %}btn-primary{% else %}btn-secondary{% endif %}"
+          href="{{ url_for('authors_page', id=author.id, q=query if query else None) }}"
+        >
+          Προβολή έργων
+        </a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>Δεν βρέθηκε συγγραφέας</h3>
+    <p>Ελέγξτε την ορθογραφία ή εμφανίστε όλο το ευρετήριο συγγραφέων.</p>
+    <a class="btn btn-primary" href="{{ url_for('authors_page') }}">Εμφάνιση όλων</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

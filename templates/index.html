@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Απλή Αναζήτηση | Κατάλογος Βιβλιοθήκης ΓΓΕΕ{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Αναζήτηση στον κατάλογο της βιβλιοθήκης</h1>
+  <p class="hero-subtitle">Βρείτε βιβλία, μελέτες, περιοδικά και εκπαιδευτικό υλικό με τίτλο, συγγραφέα, θέμα, ISBN ή κωδικό Dewey.</p>
+
+  <form class="search-card" action="{{ url_for('index') }}" method="get" role="search" aria-label="Απλή αναζήτηση βιβλίου">
+    <div class="search-row">
+      <div class="field grow">
+        <label for="simple-q">Όρος αναζήτησης</label>
+        <input
+          id="simple-q"
+          name="q"
+          type="search"
+          value="{{ query }}"
+          placeholder="π.χ. δημοσιογραφία, Αντωνίου, 978-960-00-0119-6"
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="field sort-field">
+        <label for="simple-sort">Ταξινόμηση</label>
+        <select id="simple-sort" name="sort">
+          <option value="title_asc" {% if sort == 'title_asc' %}selected{% endif %}>Τίτλος (Α–Ω)</option>
+          <option value="title_desc" {% if sort == 'title_desc' %}selected{% endif %}>Τίτλος (Ω–Α)</option>
+          <option value="year_desc" {% if sort == 'year_desc' %}selected{% endif %}>Νεότερα πρώτα</option>
+          <option value="year_asc" {% if sort == 'year_asc' %}selected{% endif %}>Παλαιότερα πρώτα</option>
+          <option value="author_asc" {% if sort == 'author_asc' %}selected{% endif %}>Συγγραφέας (Α–Ω)</option>
+        </select>
+      </div>
+
+      <div class="search-actions">
+        <button type="submit" class="btn btn-primary">Αναζήτηση</button>
+        {% if query %}
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Καθαρισμός</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="quick-links" aria-label="Γρήγορες επιλογές αναζήτησης">
+      <span>Δοκιμάστε:</span>
+      <a href="{{ url_for('index', q='δημοσιογραφία') }}">δημοσιογραφία</a>
+      <a href="{{ url_for('index', q='WCAG') }}">WCAG</a>
+      <a href="{{ url_for('index', q='επικοινωνία') }}">επικοινωνία</a>
+      <a href="{{ url_for('authors_page') }}">Αναζήτηση συγγραφέα →</a>
+      <a href="{{ url_for('advanced_page') }}">Σύνθετη αναζήτηση →</a>
+    </div>
+  </form>
+</section>
+
+<section class="results-section" aria-labelledby="results-heading">
+  <div class="section-header">
+    <h2 id="results-heading">
+      {% if query %}
+        Αποτελέσματα για «{{ query }}»
+      {% else %}
+        Διαθέσιμος κατάλογος
+      {% endif %}
+    </h2>
+    <p class="result-count" aria-live="polite">
+      Βρέθηκαν <strong>{{ books|length }}</strong> εγγραφές
+    </p>
+  </div>
+
+  {% if error %}
+  <div class="alert alert-error" role="alert">{{ error }}</div>
+  {% endif %}
+
+  {% if books %}
+  <div class="book-grid">
+    {% for book in books %}
+    <article class="book-card">
+      <div class="book-card-top">
+        <span class="meta-tag">{{ book.material_type }}</span>
+        {% if book.available_copies > 0 %}
+        <span class="badge badge-available">✓ Διαθέσιμο ({{ book.available_copies }}/{{ book.total_copies }})</span>
+        {% else %}
+        <span class="badge badge-unavailable">✕ Δανεισμένο (0/{{ book.total_copies }})</span>
+        {% endif %}
+      </div>
+
+      <h3 class="book-title">
+        <a href="{{ url_for('book_detail_page', book_id=book.id) }}">{{ book.title }}</a>
+      </h3>
+
+      <p class="book-author">
+        Συγγραφέας:
+        <a href="{{ url_for('authors_page', id=book.author_id) }}">{{ book.author_name }}</a>
+      </p>
+
+      <dl class="book-meta">
+        <div><dt>Έτος</dt><dd>{{ book.publish_year }}</dd></div>
+        <div><dt>Θέμα</dt><dd>{{ book.subject }}</dd></div>
+        <div><dt>Dewey</dt><dd>{{ book.dewey_code }}</dd></div>
+        <div><dt>Γλώσσα</dt><dd>{{ book.language }}</dd></div>
+      </dl>
+
+      <div class="card-actions">
+        <a class="btn btn-secondary" href="{{ url_for('book_detail_page', book_id=book.id) }}">Λεπτομέρειες</a>
+        {% if book.in_reading_list %}
+        <button
+          type="button"
+          class="btn btn-saved"
+          data-remove-item="{{ book.reading_list_id }}"
+          data-book-id="{{ book.id }}"
+          data-book-title="{{ book.title }}"
+        >
+          ✓ Στη λίστα μου
+        </button>
+        {% else %}
+        <button
+          type="button"
+          class="btn btn-outline"
+          data-add-book="{{ book.id }}"
+          data-book-title="{{ book.title }}"
+        >
+          + Στη λίστα μου
+        </button>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>Δεν βρέθηκαν αποτελέσματα</h3>
+    <p>Δοκιμάστε λιγότερες λέξεις-κλειδιά, ελέγξτε την ορθογραφία ή χρησιμοποιήστε τη σύνθετη αναζήτηση.</p>
+    <div class="empty-actions">
+      <a class="btn btn-primary" href="{{ url_for('index') }}">Προβολή όλων των βιβλίων</a>
+      <a class="btn btn-secondary" href="{{ url_for('advanced_page') }}">Σύνθετη αναζήτηση</a>
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
