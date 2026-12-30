@@ -1,0 +1,12 @@
+{
+  "name": "OPAC Library (Flask + SQLite)",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11",
+  "forwardPorts": [5000],
+  "portsAttributes": {
+    "5000": {
+      "label": "Βιβλιοθήκη ΓΓΕΕ (OPAC)",
+      "onAutoForward": "openPreview"
+    }
+  },
+  "postCreateCommand": "pip install -r requirements.txt && python seed.py"
+}
